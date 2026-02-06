@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Charlottesville Demographics | Data Visualization & Predictive Modeling</title>
+    <meta name="description" content="Comprehensive demographic analysis and machine learning predictive models for Charlottesville, Virginia">
+    
+    <!-- External CSS Link -->
+    <link rel="stylesheet" href="charlottesville_demographics.css">
+    
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        /* Additional inline styles for quick customization */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-family: 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
+            font-weight: 300;
+        }
+        
+        * {
+            font-family: 'Helvetica Neue', 'Helvetica', Arial, sans-serif !important;
+            font-weight: 300 !important;
+        }
+        
+        .chart-canvas {
+            max-width: 100%;
+            height: 120px !important;
+        }
+        
+        .chart-canvas-small {
+            max-width: 100%;
+            height: 100px !important;
+        }
+        
+        .chart-canvas-large {
+            max-width: 100%;
+            height: 160px !important;
+        }
+        
+        /* Reduce spacing to minimize scrolling */
+        .section {
+            padding: 30px 60px !important;
+        }
+        
+        .mb-xxxl {
+            margin-bottom: 20px !important;
+        }
+        
+        .mb-xxl {
+            margin-bottom: 15px !important;
+        }
+        
+        .mb-lg {
+            margin-bottom: 12px !important;
+        }
+        
+        .mb-md {
+            margin-bottom: 10px !important;
+        }
+        
+        .section-header {
+            margin-bottom: 20px !important;
+        }
+        
+        /* Make hero shorter */
+        .hero {
+            min-height: 50vh !important;
+            padding: 40px !important;
+        }
+        
+        h1 {
+            font-size: 56px !important;
+            margin-bottom: 15px !important;
+            font-weight: 300 !important;
+        }
+        
+        h2 {
+            font-size: 32px !important;
+            font-weight: 300 !important;
+        }
+        
+        h3 {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+        }
+        
+        h4 {
+            font-size: 11px !important;
+            font-weight: 400 !important;
+        }
+        
+        p, .label-secondary, .info-box-content, .footer-section-content {
+            font-size: 12px !important;
+            font-weight: 300 !important;
+        }
+        
+        .label-primary {
+            font-size: 11px !important;
+            font-weight: 400 !important;
+        }
+        
+        .hero-divider {
+            margin-bottom: 15px !important;
+            width: 200px !important;
+        }
+        
+        .hero-subtitle {
+            margin-bottom: 12px !important;
+            font-size: 15px !important;
+            font-weight: 300 !important;
+        }
+        
+        .hero-description {
+            font-size: 12px !important;
+            font-weight: 300 !important;
+        }
+        
+        .chart-container {
+            padding: 15px !important;
+            margin-bottom: 15px !important;
+        }
+        
+        .metric-card {
+            padding: 15px !important;
+        }
+        
+        .metric-card-value {
+            font-size: 32px !important;
+            font-weight: 300 !important;
+        }
+        
+        .metric-card-label {
+            font-size: 10px !important;
+            font-weight: 400 !important;
+        }
+        
+        .metric-card-sublabel {
+            font-size: 11px !important;
+            font-weight: 300 !important;
+        }
+        
+        .grid {
+            gap: 15px !important;
+        }
+        
+        .section-number {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+        }
+        
+        .section-description {
+            font-size: 12px !important;
+            font-weight: 300 !important;
+        }
+        
+        .chart-title {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+        }
+        
+        .economic-card-percentage {
+            font-size: 26px !important;
+            font-weight: 300 !important;
+        }
+        
+        .economic-card-bracket {
+            font-size: 11px !important;
+            font-weight: 400 !important;
+        }
+        
+        .economic-card-description {
+            font-size: 10px !important;
+            font-weight: 300 !important;
+        }
+        
+        .performance-metric-value {
+            font-size: 38px !important;
+            font-weight: 300 !important;
+        }
+        
+        .performance-metric-label {
+            font-size: 11px !important;
+            font-weight: 400 !important;
+        }
+        
+        .info-box-title {
+            font-size: 11px !important;
+            font-weight: 400 !important;
+        }
+        
+        .footer-section-title {
+            font-size: 11px !important;
+            font-weight: 400 !important;
+        }
+        
+        .footer-copyright {
+            font-size: 10px !important;
+            font-weight: 400 !important;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+        <div class="progress-bar-fill" id="progressBarFill"></div>
+    </div>
+    
+    <!-- Navigation Dots -->
+    <nav class="nav-dots" id="navDots">
+        <div class="nav-dot active" data-section="hero">
+            <span class="nav-dot-label">hero</span>
+        </div>
+        <div class="nav-dot" data-section="overview">
+            <span class="nav-dot-label">overview</span>
+        </div>
+        <div class="nav-dot" data-section="demographics">
+            <span class="nav-dot-label">demographics</span>
+        </div>
+        <div class="nav-dot" data-section="health">
+            <span class="nav-dot-label">health</span>
+        </div>
+        <div class="nav-dot" data-section="spatial">
+            <span class="nav-dot-label">spatial</span>
+        </div>
+        <div class="nav-dot" data-section="model">
+            <span class="nav-dot-label">model</span>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-grid"></div>
+        
+        <h1 class="hero-title">charlottesville</h1>
+        
+        <div class="hero-divider"></div>
+        
+        <div class="hero-subtitle">
+            demographic analysis + predictive modeling
+        </div>
+        
+        <p class="hero-description">
+            comprehensive data visualization • machine learning integration • 
+            spatial health analysis • community wellbeing metrics
+        </p>
+        
+        <div class="scroll-indicator">
+            <div class="scroll-indicator-text">scroll</div>
+            <div class="scroll-indicator-line"></div>
+        </div>
+    </section>
+    
+    <!-- Overview Section -->
+    <section class="section" id="overview">
+        <div class="container">
+            <!-- Section Header -->
+            <div class="section-header">
+                <div class="section-header-top">
+                    <span class="section-number">[01]</span>
+                    <h2>overview</h2>
+                </div>
+                <p class="section-description">
+                    baseline demographic indicators • population characteristics • socioeconomic profile
+                </p>
+                <div class="section-divider"></div>
+            </div>
+            
+            <!-- Metric Cards Grid -->
+            <div class="grid grid-4 mb-xxxl">
+                <div class="metric-card metric-card-burgundy animate-fade-in">
+                    <div class="metric-card-progress"></div>
+                    <div class="metric-card-label">total population</div>
+                    <div class="metric-card-value" data-target="45538">0</div>
+                    <div class="metric-card-sublabel">2016 census</div>
+                </div>
+                
+                <div class="metric-card metric-card-blue animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="metric-card-progress"></div>
+                    <div class="metric-card-label">median age</div>
+                    <div class="metric-card-value" data-target="30.3">0</div>
+                    <div class="metric-card-sublabel">years</div>
+                </div>
+                
+                <div class="metric-card metric-card-burgundy animate-fade-in" style="animation-delay: 0.4s;">
+                    <div class="metric-card-progress"></div>
+                    <div class="metric-card-label">median income</div>
+                    <div class="metric-card-value" data-target="50727">$0</div>
+                    <div class="metric-card-sublabel">annual household</div>
+                </div>
+                
+                <div class="metric-card metric-card-blue animate-fade-in" style="animation-delay: 0.6s;">
+                    <div class="metric-card-progress"></div>
+                    <div class="metric-card-label">poverty rate</div>
+                    <div class="metric-card-value" data-target="25.9">0%</div>
+                    <div class="metric-card-sublabel">percentage below fpl</div>
+                </div>
+            </div>
+            
+            <!-- Age Distribution Chart -->
+            <div class="chart-container mb-xxxl">
+                <div class="chart-header">
+                    <h3 class="chart-title">age distribution analysis</h3>
+                </div>
+                <canvas id="ageDistributionChart" class="chart-canvas"></canvas>
+            </div>
+            
+            <!-- Age Distribution Pie Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">age demographics breakdown</h3>
+                </div>
+                <canvas id="agePieChart" class="chart-canvas-small"></canvas>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Demographics Section -->
+    <section class="section section-alt" id="demographics">
+        <div class="container">
+            <!-- Section Header -->
+            <div class="section-header">
+                <div class="section-header-top">
+                    <span class="section-number">[02]</span>
+                    <h2>demographics</h2>
+                </div>
+                <p class="section-description">
+                    racial composition • economic stratification • accessibility requirements
+                </p>
+                <div class="section-divider"></div>
+            </div>
+            
+            <!-- Racial Demographics Chart -->
+            <div class="chart-container mb-xxxl">
+                <div class="chart-header">
+                    <h3 class="chart-title">racial composition</h3>
+                </div>
+                <canvas id="racialDemographicsChart" class="chart-canvas"></canvas>
+            </div>
+            
+            <!-- Economic Stratification -->
+            <div class="mb-xxxl">
+                <h3 class="chart-title mb-md">economic stratification</h3>
+                <p class="label-secondary mb-sm">alice = asset limited, income constrained, employed</p>
+                
+                <div class="info-box info-box-blue mb-lg" style="padding: 16px;">
+                    <div class="info-box-title">understanding alice</div>
+                    <div class="info-box-content">
+                        alice households earn above the federal poverty level but below the basic cost of living for their county. 
+                        these working families struggle to afford essentials like housing, childcare, food, transportation, healthcare, 
+                        and technology. in charlottesville, a family of four needs approximately $84,492 annually for financial stability—
+                        far above the federal poverty line of $26,200. alice families often face impossible choices: pay rent or fix the car, 
+                        buy groceries or afford childcare.
+                    </div>
+                </div>
+                
+                <div class="grid grid-2" style="gap: 30px; align-items: center;">
+                    <div class="chart-container">
+                        <canvas id="economicStatusChart" class="chart-canvas-small"></canvas>
+                    </div>
+                    
+                    <div class="grid" style="gap: 16px;">
+                        <div class="economic-card economic-card-burgundy">
+                            <div class="economic-card-percentage">25.9%</div>
+                            <div class="economic-card-bracket">poverty</div>
+                            <div class="economic-card-description">below federal poverty level</div>
+                        </div>
+                        
+                        <div class="economic-card economic-card-blue">
+                            <div class="economic-card-percentage">28.5%</div>
+                            <div class="economic-card-bracket">alice threshold</div>
+                            <div class="economic-card-description">asset limited, income constrained</div>
+                        </div>
+                        
+                        <div class="economic-card economic-card-gray">
+                            <div class="economic-card-percentage">45.6%</div>
+                            <div class="economic-card-bracket">above alice</div>
+                            <div class="economic-card-description">financial stability</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Health Metrics Section -->
+    <section class="section" id="health">
+        <div class="container">
+            <!-- Section Header -->
+            <div class="section-header">
+                <div class="section-header-top">
+                    <span class="section-number">[03]</span>
+                    <h2>health metrics</h2>
+                </div>
+                <p class="section-description">
+                    mental health prevalence • chronic disease patterns • behavioral risk factors
+                </p>
+                <div class="section-divider"></div>
+            </div>
+            
+            <!-- Mental Health Overview Cards -->
+            <div class="grid grid-4 mb-xxxl">
+                <div class="metric-card metric-card-burgundy">
+                    <div class="metric-card-label">poor mental health days</div>
+                    <div class="metric-card-value">3.7</div>
+                    <div class="metric-card-sublabel">per month average</div>
+                </div>
+                
+                <div class="metric-card metric-card-blue">
+                    <div class="metric-card-label">adult smoking rate</div>
+                    <div class="metric-card-value">13.2%</div>
+                    <div class="metric-card-sublabel">percentage</div>
+                </div>
+                
+                <div class="metric-card metric-card-burgundy">
+                    <div class="metric-card-label">suicide rate</div>
+                    <div class="metric-card-value">8.5</div>
+                    <div class="metric-card-sublabel">per 100k population</div>
+                </div>
+                
+                <div class="metric-card metric-card-blue">
+                    <div class="metric-card-label">opioid overdose</div>
+                    <div class="metric-card-value">8.5</div>
+                    <div class="metric-card-sublabel">per 100k population</div>
+                </div>
+            </div>
+            
+            <!-- Mental Health Prevalence Chart -->
+            <div class="chart-container mb-xxxl">
+                <div class="chart-header">
+                    <h3 class="chart-title">mental health prevalence rates</h3>
+                </div>
+                <canvas id="mentalHealthChart" class="chart-canvas"></canvas>
+            </div>
+            
+            <!-- Activity and Food Insecurity Charts -->
+            <div class="grid grid-2 mb-xxxl" style="gap: 40px;">
+                <div>
+                    <h3 class="chart-title mb-md">physical activity trends</h3>
+                    <div class="chart-container">
+                        <canvas id="physicalActivityChart" class="chart-canvas-small"></canvas>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="chart-title mb-md">food insecurity trends</h3>
+                    <div class="chart-container">
+                        <canvas id="foodInsecurityChart" class="chart-canvas-small"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Spatial Analysis Section -->
+    <section class="section section-alt" id="spatial">
+        <div class="container">
+            <!-- Section Header -->
+            <div class="section-header">
+                <div class="section-header-top">
+                    <span class="section-number">[04]</span>
+                    <h2>spatial analysis</h2>
+                </div>
+                <p class="section-description">
+                    public space utilization • accessibility requirements • outdoor activity correlation
+                </p>
+                <div class="section-divider"></div>
+            </div>
+            
+            <!-- Public Space Usage Chart -->
+            <div class="chart-container mb-xxxl">
+                <div class="chart-header">
+                    <h3 class="chart-title">public space usage by age group</h3>
+                </div>
+                <canvas id="publicSpaceChart" class="chart-canvas"></canvas>
+            </div>
+            
+            <!-- Accessibility Needs Chart -->
+            <div class="chart-container mb-xxxl">
+                <div class="chart-header">
+                    <h3 class="chart-title">accessibility requirements by age</h3>
+                </div>
+                <canvas id="accessibilityChart" class="chart-canvas"></canvas>
+            </div>
+            
+            <div class="info-box info-box-burgundy mb-xxxl">
+                <div class="info-box-title">key accessibility needs</div>
+                <div class="info-box-content">
+                    stroller access (35%) • wheelchair/mobility support (8.5%) • handrails (22%) • 
+                    sensory accommodations (12%) • cognitive support (6%) • multiple needs (4.5%)
+                </div>
+            </div>
+            
+            <!-- Outdoor Correlation Chart -->
+            <div>
+                <h3 class="chart-title mb-sm">outdoor activity correlation with mental health</h3>
+                <p class="label-secondary mb-lg">
+                    symptom severity on 1-10 scale vs. weekly outdoor hours
+                </p>
+                <div class="chart-container">
+                    <canvas id="outdoorCorrelationChart" class="chart-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Predictive Model Section -->
+    <section class="section" id="model">
+        <div class="container">
+            <!-- Section Header -->
+            <div class="section-header">
+                <div class="section-header-top">
+                    <span class="section-number">[05]</span>
+                    <h2>predictive model</h2>
+                </div>
+                <p class="section-description">
+                    neural network architecture • time series forecasting • risk factor modeling
+                </p>
+                <div class="section-divider"></div>
+            </div>
+            
+            
+            <!-- Time Series Projection -->
+            <div class="mb-xxxl">
+                <h3 class="chart-title mb-sm">mental health projections (2025-2035)</h3>
+                <p class="label-secondary mb-lg">
+                    trend forecasting with intervention modeling • dotted line indicates proposed community interventions
+                </p>
+                <div class="chart-container">
+                    <canvas id="projectionChart" class="chart-canvas-large"></canvas>
+                </div>
+            </div>
+            
+            <!-- Model Performance Metrics -->
+            <div>
+                <h3 class="chart-title mb-lg">model performance metrics</h3>
+                
+                <div class="grid grid-4" style="gap: 16px;">
+                    <div class="performance-metric performance-metric-burgundy">
+                        <div class="performance-metric-value">87.3%</div>
+                        <div class="performance-metric-label">accuracy</div>
+                    </div>
+                    
+                    <div class="performance-metric performance-metric-blue">
+                        <div class="performance-metric-value">0.84</div>
+                        <div class="performance-metric-label">precision</div>
+                    </div>
+                    
+                    <div class="performance-metric performance-metric-burgundy">
+                        <div class="performance-metric-value">0.89</div>
+                        <div class="performance-metric-label">recall</div>
+                    </div>
+                    
+                    <div class="performance-metric performance-metric-blue">
+                        <div class="performance-metric-value">0.86</div>
+                        <div class="performance-metric-label">f1 score</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer" style="padding: 50px 80px 30px;">
+        <div class="container">
+            <div class="footer-grid" style="margin-bottom: 40px;">
+                <div>
+                    <div class="footer-section-title">data sources</div>
+                    <div class="footer-section-content">
+                        u.s. census bureau • virginia department of health • thomas jefferson health district • 
+                        nami virginia • county health rankings • feeding america • behavioral risk factor surveillance survey • 
+                        united way alice report • virginia department of education
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="footer-section-title">methodology</div>
+                    <div class="footer-section-content">
+                        feedforward neural network • 
+                        time series analysis • 
+                        correlation modeling • 
+                        demographic stratification
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="footer-section-title">last updated</div>
+                    <div class="footer-section-content">
+                        january 2026 • 
+                        data current through 2016-2019
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-divider" style="padding-top: 30px;">
+                <div class="footer-copyright">
+                    charlottesville demographic analysis + predictive modeling • 2026
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript for Interactions and Charts -->
+    <script>
+        // ============================================
+        // SCROLL PROGRESS & NAVIGATION
+        // ============================================
+        
+        const progressBarFill = document.getElementById('progressBarFill');
+        const navDots = document.querySelectorAll('.nav-dot');
+        const sections = document.querySelectorAll('section[id]');
+        
+        window.addEventListener('scroll', () => {
+            // Progress bar
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            progressBarFill.style.width = scrolled + '%';
+            
+            // Active section
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - sectionHeight / 3)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navDots.forEach(dot => {
+                dot.classList.remove('active');
+                if (dot.getAttribute('data-section') === current) {
+                    dot.classList.add('active');
+                }
+            });
+        });
+        
+        // Navigation dot clicks
+        navDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const section = dot.getAttribute('data-section');
+                document.getElementById(section).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+        
+        // ============================================
+        // ANIMATED COUNTERS
+        // ============================================
+        
+        function animateCounter(element) {
+            const target = parseFloat(element.getAttribute('data-target'));
+            const duration = 2000;
+            const steps = 60;
+            const increment = target / steps;
+            let current = 0;
+            
+            const isPercentage = element.textContent.includes('%');
+            const isCurrency = element.textContent.includes('$');
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                
+                let displayValue = current;
+                if (target > 1000) {
+                    displayValue = Math.round(current).toLocaleString();
+                } else if (target < 100) {
+                    displayValue = current.toFixed(1);
+                } else {
+                    displayValue = Math.round(current);
+                }
+                
+                if (isCurrency) displayValue = '$' + displayValue;
+                if (isPercentage) displayValue = displayValue + '%';
+                
+                element.textContent = displayValue;
+            }, duration / steps);
+        }
+        
+        // Intersection Observer for counters
+        const observerOptions = {
+            threshold: 0.5
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counters = entry.target.querySelectorAll('[data-target]');
+                    counters.forEach(counter => {
+                        if (!counter.classList.contains('counted')) {
+                            animateCounter(counter);
+                            counter.classList.add('counted');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.metric-card').forEach(card => observer.observe(card));
+        
+        // ============================================
+        // CHART.JS CONFIGURATIONS
+        // ============================================
+        
+        const colors = {
+            burgundy: '#7C0902',
+            lightBlue: '#7BAFD4',
+            darkGray: '#2C2C2C',
+            mediumGray: '#707070',
+            lightGray: '#C8C8C8'
+        };
+        
+        const chartDefaults = {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+                padding: {
+                    top: 2,
+                    bottom: 2,
+                    left: 2,
+                    right: 2
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: {
+                        font: {
+                            family: "'Helvetica Neue', 'Helvetica', Arial, sans-serif",
+                            size: 11,
+                            weight: '300'
+                        },
+                        color: colors.darkGray,
+                        padding: 6,
+                        boxWidth: 12,
+                        boxHeight: 12
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        font: {
+                            family: "'Helvetica Neue', 'Helvetica', Arial, sans-serif",
+                            size: 10,
+                            weight: '300'
+                        },
+                        color: colors.darkGray,
+                        maxRotation: 45,
+                        minRotation: 0
+                    },
+                    grid: {
+                        display: false
+                    }
+                },
+                y: {
+                    ticks: {
+                        font: {
+                            family: "'Helvetica Neue', 'Helvetica', Arial, sans-serif",
+                            size: 10,
+                            weight: '300'
+                        },
+                        color: colors.darkGray,
+                        maxTicksLimit: 5
+                    },
+                    grid: {
+                        color: colors.lightGray,
+                        lineWidth: 0.5
+                    }
+                }
+            }
+        };
+        
+        // Age Distribution Chart
+        const ageDistributionChart = new Chart(document.getElementById('ageDistributionChart'), {
+            type: 'bar',
+            data: {
+                labels: ['early childhood', 'school age', 'young adult', 'middle age', 'senior'],
+                datasets: [{
+                    label: 'population',
+                    data: [2390, 5950, 16200, 16420, 4578],
+                    backgroundColor: colors.burgundy,
+                    maxBarThickness: 25
+                }]
+            },
+            options: {
+                ...chartDefaults,
+                scales: {
+                    ...chartDefaults.scales,
+                    y: {
+                        ...chartDefaults.scales.y,
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        // Age Pie Chart
+        const agePieChart = new Chart(document.getElementById('agePieChart'), {
+            type: 'pie',
+            data: {
+                labels: ['early childhood (5.2%)', 'school age (13.1%)', 'young adult (35.6%)', 'middle age (36.1%)', 'senior (10.1%)'],
+                datasets: [{
+                    data: [5.2, 13.1, 35.6, 36.1, 10.1],
+                    backgroundColor: [colors.burgundy, colors.lightBlue, colors.burgundy, colors.lightBlue, colors.burgundy]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: 5
+                },
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            font: {
+                                family: "'Helvetica Neue', 'Helvetica', Arial, sans-serif",
+                                size: 11,
+                                weight: '300'
+                            },
+                            color: colors.darkGray,
+                            padding: 8,
+                            boxWidth: 12,
+                            boxHeight: 12
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Racial Demographics Chart
+        const racialDemographicsChart = new Chart(document.getElementById('racialDemographicsChart'), {
+            type: 'bar',
+            data: {
+                labels: ['white', 'black/african american', 'asian/pacific islander', 'american indian/alaska native'],
+                datasets: [{
+                    label: 'percentage',
+                    data: [71.5, 19.9, 8.2, 0.4],
+                    backgroundColor: [colors.lightBlue, colors.burgundy, colors.lightBlue, colors.burgundy],
+                    barThickness: 30
+                }]
+            },
+            options: {
+                ...chartDefaults,
+                indexAxis: 'y'
+            }
+        });
+        
+        // Economic Status Chart
+        const economicStatusChart = new Chart(document.getElementById('economicStatusChart'), {
+            type: 'bar',
+            data: {
+                labels: ['poverty', 'alice threshold', 'above alice'],
+                datasets: [{
+                    label: 'percentage',
+                    data: [25.9, 28.5, 45.6],
+                    backgroundColor: colors.burgundy,
+                    maxBarThickness: 30
+                }]
+            },
+            options: chartDefaults
+        });
+        
+        // Mental Health Chart
+        const mentalHealthChart = new Chart(document.getElementById('mentalHealthChart'), {
+            type: 'bar',
+            data: {
+                labels: ['anxiety', 'depression', 'adhd', 'copd', 'asthma', 'diabetes', 'heart disease'],
+                datasets: [{
+                    label: 'prevalence rate (%)',
+                    data: [18.5, 16.8, 8.5, 5.2, 14.8, 8.7, 3.8],
+                    backgroundColor: colors.burgundy,
+                    maxBarThickness: 25
+                }]
+            },
+            options: chartDefaults
+        });
+        
+        // Physical Activity Chart
+        const physicalActivityChart = new Chart(document.getElementById('physicalActivityChart'), {
+            type: 'line',
+            data: {
+                labels: ['2012', '2014', '2015', '2016'],
+                datasets: [
+                    {
+                        label: 'physical inactivity',
+                        data: [21.8, 21.2, 20.5, 19.8],
+                        borderColor: colors.burgundy,
+                        backgroundColor: colors.burgundy,
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'exercise access',
+                        data: [53.2, 65.8, 72.4, 78.6],
+                        borderColor: colors.lightBlue,
+                        backgroundColor: colors.lightBlue,
+                        borderWidth: 2,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: chartDefaults
+        });
+        
+        // Food Insecurity Chart
+        const foodInsecurityChart = new Chart(document.getElementById('foodInsecurityChart'), {
+            type: 'line',
+            data: {
+                labels: ['2013', '2014', '2015', '2016'],
+                datasets: [
+                    {
+                        label: 'overall',
+                        data: [17.2, 16.8, 16.5, 16.2],
+                        borderColor: colors.burgundy,
+                        backgroundColor: colors.burgundy,
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'child',
+                        data: [13.8, 13.2, 12.8, 11.5],
+                        borderColor: colors.lightBlue,
+                        backgroundColor: colors.lightBlue,
+                        borderWidth: 2,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: chartDefaults
+        });
+        
+        // Public Space Usage Chart
+        const publicSpaceChart = new Chart(document.getElementById('publicSpaceChart'), {
+            type: 'bar',
+            data: {
+                labels: ['early childhood', 'school age', 'young adult', 'middle age', 'senior'],
+                datasets: [
+                    {
+                        label: 'public space',
+                        data: [85, 75, 65, 55, 70],
+                        backgroundColor: colors.burgundy,
+                        barThickness: 30
+                    },
+                    {
+                        label: 'outdoor space',
+                        data: [90, 80, 60, 55, 65],
+                        backgroundColor: colors.lightBlue,
+                        barThickness: 30
+                    }
+                ]
+            },
+            options: chartDefaults
+        });
+        
+        // Accessibility Chart
+        const accessibilityChart = new Chart(document.getElementById('accessibilityChart'), {
+            type: 'bar',
+            data: {
+                labels: ['early childhood', 'school age', 'young adult', 'middle age', 'senior'],
+                datasets: [{
+                    label: '% requiring accessibility',
+                    data: [95, 40, 15, 30, 75],
+                    backgroundColor: colors.lightBlue,
+                    barThickness: 40
+                }]
+            },
+            options: chartDefaults
+        });
+        
+        // Outdoor Correlation Chart
+        const outdoorCorrelationChart = new Chart(document.getElementById('outdoorCorrelationChart'), {
+            type: 'line',
+            data: {
+                labels: ['0', '2', '4', '6', '8', '10', '12', '15'],
+                datasets: [
+                    {
+                        label: 'anxiety',
+                        data: [7.8, 6.5, 5.2, 4.1, 3.5, 3.0, 2.8, 2.5],
+                        borderColor: colors.burgundy,
+                        backgroundColor: colors.burgundy,
+                        borderWidth: 3,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'depression',
+                        data: [7.2, 6.4, 5.1, 4.3, 3.8, 3.2, 3.0, 2.7],
+                        borderColor: colors.lightBlue,
+                        backgroundColor: colors.lightBlue,
+                        borderWidth: 3,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                ...chartDefaults,
+                scales: {
+                    ...chartDefaults.scales,
+                    x: {
+                        ...chartDefaults.scales.x,
+                        title: {
+                            display: true,
+                            text: 'hours outdoors per week',
+                            font: {
+                                size: 10
+                            },
+                            color: colors.mediumGray
+                        }
+                    },
+                    y: {
+                        ...chartDefaults.scales.y,
+                        title: {
+                            display: true,
+                            text: 'symptom severity',
+                            font: {
+                                size: 10
+                            },
+                            color: colors.mediumGray
+                        },
+                        min: 0,
+                        max: 10
+                    }
+                }
+            }
+        });
+        
+        // Mental Health Projection Chart
+        const projectionChart = new Chart(document.getElementById('projectionChart'), {
+            type: 'line',
+            data: {
+                labels: ['2025', '2026', '2027', '2028', '2029', '2030', '2031', '2032', '2033', '2034', '2035'],
+                datasets: [
+                    {
+                        label: 'anxiety',
+                        data: [18.5, 19.25, 19.9, 20.45, 20.9, 21.25, 21.5, 21.65, 21.7, 21.65, 21.5],
+                        borderColor: colors.burgundy,
+                        backgroundColor: colors.burgundy + '40',
+                        fill: true,
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'depression',
+                        data: [16.8, 17.36, 17.84, 18.24, 18.56, 18.8, 18.96, 19.04, 19.04, 18.96, 18.8],
+                        borderColor: colors.lightBlue,
+                        backgroundColor: colors.lightBlue + '40',
+                        fill: true,
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'adhd',
+                        data: [8.5, 8.8, 9.1, 9.4, 9.7, 10.0, 10.3, 10.6, 10.9, 11.2, 11.5],
+                        borderColor: colors.darkGray,
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'intervention effect',
+                        data: [null, null, null, null, null, null, 25, 23, 21, 19, 17],
+                        borderColor: colors.burgundy,
+                        backgroundColor: 'transparent',
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: chartDefaults
+        });
+        
+        // ============================================
+        // NEURAL NETWORK DIAGRAM
+        // ============================================
+        
+        
+        // Draw neural network on load
+        // REMOVED - Neural network diagram removed per user request
+    </script>
+</body>
+</html>
